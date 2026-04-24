@@ -1,0 +1,89 @@
+{
+  "security": {
+    "meanings": {
+      "open": "When the authorized RFID card is presented and the medicine box is locked, the box will open.",
+      "locked": "When the authorized RFID card is presented and the medicine box is open, the box will lock.",
+      "unauthorized access": "An unauthorized RFID card is presented to the medicine box.",
+      "unusual hours": "The medicine box was opened outside its normal time periods.",
+      "normal": "Medicine box was opened by an authorized person."
+    },
+    "schema": {
+      "Accesslogs": {
+        "Timestamp": "datetime",
+        "Card_id": "string",
+        "Status": "string",
+        "anomaly": "string",
+        "recievedAt": "datetime"
+      }
+    },
+    "dashboard": {
+      "safety_anomalies_table": {
+        "description": "Summary of anomalies grouped by anomaly type and RFID card for a given date.",
+        "location": "Top-left corner of the dashboard"
+      },
+      "security_alert": {
+        "description": "Indicates current security state and last opened time of the medicine box.",
+        "location": "Top-left corner of the dashboard"
+      },
+      "security_logs_table": {
+        "description": "Logs every access attempt to the medicine box.",
+        "location": "Bottom-left under the security tab"
+      }
+    }
+  },
+  "motion": {
+    "meanings": {
+      "stable": "No motion detected. Ideal transport conditions with zero risk.",
+      "moderate_vibration": "Slight movement detected within acceptable limits. Medicine is safe.",
+      "high_vibration": "High vibrations detected. Transport environment is unstable.",
+      "critical_shock": "Critical impact detected exceeding safety limits. Immediate inspection required.",
+      "medicine_verdict": {
+        "safe": "Medicine transported within acceptable vibration limits.",
+        "use_with_caution": "Significant vibration detected. Inspect before use.",
+        "compromised": "Critical shock detected. Medicine safety cannot be guaranteed."
+      },
+      "risk_levels": {
+        "low": "0-29%: Smooth transportation, medicine likely in perfect condition.",
+        "moderate": "30-69%: Several rough patches encountered, visual inspection recommended.",
+        "high": "70-100%: Significant mechanical stress, lab verification required before distribution."
+      }
+    },
+    "schema": {
+      "Motionlogs": {
+        "time": "datetime",
+        "net_g": "float",
+        "total_g": "float",
+        "status": "string - rule-based: Stable / Moderate Vibration / High Vibration / Critical Shock",
+        "ml_class": "string - AI classification: Stable / Moderate Vibration / High Vibration / Critical Shock",
+        "ml_conf": "float - AI confidence percentage",
+        "risk_score": "float - current reading risk percentage",
+        "rolling_risk": "float - overall trip risk percentage used for gauge needle",
+        "alert": "boolean",
+        "createdAt": "datetime",
+        "updatedAt": "datetime"
+      }
+    },
+    "dashboard": {
+      "motion_logs_table": {
+        "description": "Logs every motion event showing time, net_g, total_g, and rule-based status.",
+        "fields_used": ["time", "net_g", "total_g", "status"],
+        "location": "Bottom-left under the Motion tab"
+      },
+      "current_status": {
+        "description": "The single most recent vibration reading showing live status.",
+        "fields_used": ["time", "status", "net_g", "total_g", "ml_class", "ml_conf", "risk_score", "rolling_risk"],
+        "location": "Vibration card in the top status bar"
+      },
+      "transport_risk_chart": {
+        "description": "Gauge showing overall trip risk %. Displays AI classification, confidence, current risk score, rolling risk, and medicine verdict.",
+        "fields_used": ["ml_class", "ml_conf", "risk_score", "rolling_risk"],
+        "verdict_logic": {
+          "compromised": "critical_count > 0 OR rolling_risk >= 70",
+          "use_with_caution": "high_count > 2 OR rolling_risk >= 40",
+          "safe": "all other cases"
+        },
+        "location": "Bottom-right quadrant of the dashboard"
+      }
+    }
+  }
+}
